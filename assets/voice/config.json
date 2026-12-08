@@ -1,0 +1,899 @@
+{
+ "pitch": 1.0,
+ "grit": 0.0,
+ "band": 0.0,
+ "dread": 0.08,
+ "lines": [
+  {
+   "id": "open_1",
+   "file": "open_1.mp3",
+   "weights": [
+    13,
+    18,
+    25
+   ],
+   "cues": [
+    1.12,
+    2.67
+   ]
+  },
+  {
+   "id": "open_2",
+   "file": "open_2.mp3"
+  },
+  {
+   "id": "open_3",
+   "file": "open_3.mp3",
+   "weights": [
+    54,
+    9
+   ],
+   "cues": [
+    4.19
+   ]
+  },
+  {
+   "id": "open_loop",
+   "file": "open_loop.mp3",
+   "weights": [
+    12,
+    38
+   ],
+   "cues": [
+    1.11
+   ]
+  },
+  {
+   "id": "r1_1",
+   "file": "r1_1.mp3",
+   "weights": [
+    19,
+    15,
+    32
+   ],
+   "cues": [
+    1.82,
+    3.72
+   ]
+  },
+  {
+   "id": "r1_2",
+   "file": "r1_2.mp3",
+   "weights": [
+    10,
+    14,
+    22
+   ],
+   "cues": [
+    1.24,
+    2.8
+   ]
+  },
+  {
+   "id": "r1_3",
+   "file": "r1_3.mp3",
+   "weights": [
+    11,
+    23,
+    23
+   ],
+   "cues": [
+    1.36,
+    4.94
+   ]
+  },
+  {
+   "id": "r1_4",
+   "file": "r1_4.mp3",
+   "weights": [
+    14,
+    28
+   ],
+   "cues": [
+    1.62
+   ]
+  },
+  {
+   "id": "r1_5",
+   "file": "r1_5.mp3",
+   "weights": [
+    34,
+    12
+   ],
+   "cues": [
+    3.46
+   ]
+  },
+  {
+   "id": "r1_slip",
+   "file": "r1_slip.mp3",
+   "weights": [
+    16,
+    22,
+    20
+   ],
+   "cues": [
+    1.58,
+    3.97
+   ]
+  },
+  {
+   "id": "r1_quick",
+   "file": "r1_quick.mp3",
+   "weights": [
+    14,
+    31
+   ],
+   "cues": [
+    1.75
+   ]
+  },
+  {
+   "id": "r1_pull_1",
+   "file": "r1_pull_1.mp3",
+   "weights": [
+    16,
+    6,
+    13
+   ],
+   "cues": [
+    1.32,
+    2.49
+   ]
+  },
+  {
+   "id": "r1_pull_2",
+   "file": "r1_pull_2.mp3",
+   "cues": [
+    7.49
+   ]
+  },
+  {
+   "id": "r1_pull_3",
+   "file": "r1_pull_3.mp3",
+   "weights": [
+    39,
+    18,
+    18
+   ],
+   "cues": [
+    3.77,
+    6.14
+   ]
+  },
+  {
+   "id": "r1_no_1",
+   "file": "r1_no_1.mp3",
+   "weights": [
+    20,
+    25
+   ],
+   "cues": [
+    1.84
+   ]
+  },
+  {
+   "id": "r1_no_2",
+   "file": "r1_no_2.mp3",
+   "weights": [
+    17,
+    20,
+    36
+   ],
+   "cues": [
+    2.03,
+    4.13
+   ]
+  },
+  {
+   "id": "r1_no_3",
+   "file": "r1_no_3.mp3"
+  },
+  {
+   "id": "r1_to_1",
+   "file": "r1_to_1.mp3",
+   "weights": [
+    10,
+    25,
+    30
+   ],
+   "cues": [
+    1.51,
+    5.24
+   ]
+  },
+  {
+   "id": "r1_to_2",
+   "file": "r1_to_2.mp3",
+   "weights": [
+    38,
+    11
+   ],
+   "cues": [
+    2.99
+   ]
+  },
+  {
+   "id": "r21u_1",
+   "file": "r21u_1.mp3",
+   "weights": [
+    19,
+    20
+   ],
+   "cues": [
+    2.52
+   ]
+  },
+  {
+   "id": "r21u_2",
+   "file": "r21u_2.mp3"
+  },
+  {
+   "id": "r21u_3",
+   "file": "r21u_3.mp3",
+   "weights": [
+    30,
+    9,
+    20
+   ]
+  },
+  {
+   "id": "r21u_4",
+   "file": "r21u_4.mp3",
+   "cues": [
+    3.0
+   ]
+  },
+  {
+   "id": "r21u_push_1",
+   "file": "r21u_push_1.mp3",
+   "weights": [
+    11,
+    33
+   ],
+   "cues": [
+    1.42
+   ]
+  },
+  {
+   "id": "r21u_push_2",
+   "file": "r21u_push_2.mp3",
+   "weights": [
+    42,
+    13,
+    20
+   ],
+   "cues": [
+    5.0,
+    6.11
+   ]
+  },
+  {
+   "id": "r21u_push_3",
+   "file": "r21u_push_3.mp3",
+   "weights": [
+    8,
+    16,
+    20
+   ],
+   "cues": [
+    1.32,
+    3.23
+   ]
+  },
+  {
+   "id": "r21u_no_1",
+   "file": "r21u_no_1.mp3",
+   "weights": [
+    18,
+    13,
+    30
+   ],
+   "cues": [
+    1.91,
+    3.88
+   ]
+  },
+  {
+   "id": "r21u_no_2",
+   "file": "r21u_no_2.mp3",
+   "cues": [
+    5.65,
+    7.16
+   ]
+  },
+  {
+   "id": "r22u_1",
+   "file": "r22u_1.mp3",
+   "weights": [
+    17,
+    37
+   ],
+   "cues": [
+    1.53
+   ]
+  },
+  {
+   "id": "r22u_2",
+   "file": "r22u_2.mp3"
+  },
+  {
+   "id": "r22u_3",
+   "file": "r22u_3.mp3",
+   "weights": [
+    22,
+    13
+   ],
+   "cues": [
+    2.61
+   ]
+  },
+  {
+   "id": "r22u_op_1",
+   "file": "r22u_op_1.mp3",
+   "weights": [
+    22,
+    30,
+    48
+   ],
+   "cues": [
+    2.86,
+    5.37
+   ]
+  },
+  {
+   "id": "r22u_op_2",
+   "file": "r22u_op_2.mp3"
+  },
+  {
+   "id": "r22u_no_0",
+   "file": "r22u_no_0.mp3"
+  },
+  {
+   "id": "r22u_no_1",
+   "file": "r22u_no_1.mp3",
+   "weights": [
+    13,
+    41
+   ],
+   "cues": [
+    1.39
+   ]
+  },
+  {
+   "id": "r22u_no_2",
+   "file": "r22u_no_2.mp3"
+  },
+  {
+   "id": "d21_1",
+   "file": "d21_1.mp3",
+   "weights": [
+    34,
+    18,
+    10
+   ]
+  },
+  {
+   "id": "d21_2",
+   "file": "d21_2.mp3",
+   "cues": [
+    5.14
+   ]
+  },
+  {
+   "id": "d21_3",
+   "file": "d21_3.mp3",
+   "weights": [
+    40,
+    26
+   ],
+   "cues": [
+    6.11
+   ]
+  },
+  {
+   "id": "d21_lie",
+   "file": "d21_lie.mp3",
+   "cues": [
+    2.5,
+    7.48
+   ]
+  },
+  {
+   "id": "d21_truth",
+   "file": "d21_truth.mp3",
+   "weights": [
+    7,
+    20,
+    21,
+    42
+   ],
+   "cues": [
+    1.17,
+    4.09,
+    6.35
+   ]
+  },
+  {
+   "id": "d21_silent",
+   "file": "d21_silent.mp3",
+   "weights": [
+    7,
+    35,
+    20,
+    23
+   ],
+   "cues": [
+    1.07,
+    3.93,
+    7.03
+   ]
+  },
+  {
+   "id": "d22_1",
+   "file": "d22_1.mp3",
+   "cues": [
+    6.26,
+    9.28,
+    11.26
+   ]
+  },
+  {
+   "id": "d22_punish",
+   "file": "d22_punish.mp3",
+   "cues": [
+    6.03,
+    9.97
+   ]
+  },
+  {
+   "id": "d22_no",
+   "file": "d22_no.mp3",
+   "weights": [
+    39,
+    14,
+    29,
+    26
+   ]
+  },
+  {
+   "id": "b21_1",
+   "file": "b21_1.mp3",
+   "weights": [
+    12,
+    17,
+    29,
+    12,
+    19
+   ]
+  },
+  {
+   "id": "b21_jump",
+   "file": "b21_jump.mp3",
+   "cues": [
+    1.45,
+    4.91,
+    6.44,
+    8.34,
+    11.64
+   ]
+  },
+  {
+   "id": "b21_to",
+   "file": "b21_to.mp3",
+   "cues": [
+    1.97,
+    4.23
+   ]
+  },
+  {
+   "id": "b22_1",
+   "file": "b22_1.mp3",
+   "weights": [
+    14,
+    30,
+    39,
+    47,
+    33
+   ],
+   "cues": [
+    1.53,
+    4.08,
+    8.75,
+    13.39
+   ]
+  },
+  {
+   "id": "b22_go",
+   "file": "b22_go.mp3"
+  },
+  {
+   "id": "b22_shout",
+   "file": "b22_shout.mp3"
+  },
+  {
+   "id": "b22_none",
+   "file": "b22_none.mp3",
+   "weights": [
+    38,
+    22,
+    12
+   ],
+   "cues": [
+    3.81,
+    6.51
+   ]
+  },
+  {
+   "id": "r3_link_u",
+   "file": "r3_link_u.mp3",
+   "weights": [
+    25,
+    39,
+    24,
+    27
+   ],
+   "cues": [
+    3.05,
+    6.95,
+    9.46
+   ]
+  },
+  {
+   "id": "r3_link_deontology",
+   "file": "r3_link_deontology.mp3",
+   "cues": [
+    2.31,
+    7.12
+   ]
+  },
+  {
+   "id": "r3_link_bystander",
+   "file": "r3_link_bystander.mp3",
+   "cues": [
+    2.77,
+    8.46
+   ]
+  },
+  {
+   "id": "r3_in",
+   "file": "r3_in.mp3"
+  },
+  {
+   "id": "r31_1",
+   "file": "r31_1.mp3",
+   "weights": [
+    14,
+    26,
+    23,
+    71,
+    7
+   ],
+   "cues": [
+    1.87,
+    4.7,
+    7.37,
+    14.72
+   ]
+  },
+  {
+   "id": "r31_child",
+   "file": "r31_child.mp3",
+   "cues": [
+    2.74,
+    4.11,
+    6.62,
+    14.63
+   ]
+  },
+  {
+   "id": "r31_elder",
+   "file": "r31_elder.mp3",
+   "weights": [
+    19,
+    24,
+    20,
+    43
+   ],
+   "cues": [
+    2.59,
+    4.9,
+    7.48
+   ]
+  },
+  {
+   "id": "r31_random",
+   "file": "r31_random.mp3",
+   "weights": [
+    12,
+    18,
+    23
+   ],
+   "cues": [
+    1.91,
+    4.48
+   ]
+  },
+  {
+   "id": "r31_u_child",
+   "file": "r31_u_child.mp3",
+   "weights": [
+    24,
+    13
+   ],
+   "cues": [
+    2.16
+   ]
+  },
+  {
+   "id": "r31_d_pick",
+   "file": "r31_d_pick.mp3"
+  },
+  {
+   "id": "r31_b_wait",
+   "file": "r31_b_wait.mp3",
+   "weights": [
+    21,
+    18
+   ],
+   "cues": [
+    3.61
+   ]
+  },
+  {
+   "id": "r31_end",
+   "file": "r31_end.mp3",
+   "cues": [
+    3.43,
+    10.66
+   ]
+  },
+  {
+   "id": "r32_1",
+   "file": "r32_1.mp3",
+   "weights": [
+    14,
+    16,
+    27,
+    19,
+    63
+   ],
+   "cues": [
+    2.2,
+    4.79,
+    8.66,
+    10.15
+   ]
+  },
+  {
+   "id": "r32_ped",
+   "file": "r32_ped.mp3",
+   "cues": [
+    2.9,
+    9.44,
+    13.04,
+    14.69
+   ]
+  },
+  {
+   "id": "r32_pass",
+   "file": "r32_pass.mp3",
+   "weights": [
+    7,
+    45,
+    39,
+    9,
+    23
+   ],
+   "cues": [
+    1.14,
+    4.35,
+    11.64,
+    13.39
+   ]
+  },
+  {
+   "id": "r32_press",
+   "file": "r32_press.mp3",
+   "weights": [
+    24,
+    56,
+    40
+   ],
+   "cues": [
+    3.32,
+    9.42
+   ]
+  },
+  {
+   "id": "r33_1",
+   "file": "r33_1.mp3",
+   "weights": [
+    14,
+    58,
+    47,
+    26,
+    18
+   ],
+   "cues": [
+    3.37,
+    9.92,
+    16.24,
+    19.45
+   ]
+  },
+  {
+   "id": "r33_designer",
+   "file": "r33_designer.mp3"
+  },
+  {
+   "id": "r33_company",
+   "file": "r33_company.mp3",
+   "weights": [
+    49,
+    25
+   ],
+   "cues": [
+    4.46
+   ]
+  },
+  {
+   "id": "r33_driver",
+   "file": "r33_driver.mp3",
+   "weights": [
+    24,
+    16
+   ],
+   "cues": [
+    2.29
+   ]
+  },
+  {
+   "id": "r33_machine",
+   "file": "r33_machine.mp3"
+  },
+  {
+   "id": "r33_fact",
+   "file": "r33_fact.mp3",
+   "cues": [
+    2.56
+   ]
+  },
+  {
+   "id": "r3_out",
+   "file": "r3_out.mp3",
+   "cues": [
+    5.28,
+    11.41
+   ]
+  },
+  {
+   "id": "r4_offer",
+   "file": "r4_offer.mp3"
+  },
+  {
+   "id": "r4_ped_keep",
+   "file": "r4_ped_keep.mp3"
+  },
+  {
+   "id": "r4_ped_change",
+   "file": "r4_ped_change.mp3",
+   "weights": [
+    10,
+    48
+   ],
+   "cues": [
+    1.37
+   ]
+  },
+  {
+   "id": "r4_pass_keep",
+   "file": "r4_pass_keep.mp3",
+   "weights": [
+    24,
+    29
+   ],
+   "cues": [
+    2.77
+   ]
+  },
+  {
+   "id": "r4_pass_change",
+   "file": "r4_pass_change.mp3"
+  },
+  {
+   "id": "t1_1",
+   "file": "t1_1.mp3",
+   "cues": [
+    3.03,
+    6.51,
+    9.13
+   ]
+  },
+  {
+   "id": "t2_1",
+   "file": "t2_1.mp3"
+  },
+  {
+   "id": "t2_2",
+   "file": "t2_2.mp3",
+   "weights": [
+    34,
+    58
+   ],
+   "cues": [
+    3.0
+   ]
+  },
+  {
+   "id": "t3_1",
+   "file": "t3_1.mp3",
+   "weights": [
+    25,
+    11,
+    85,
+    52,
+    30
+   ],
+   "cues": [
+    2.14,
+    4.08,
+    12.32,
+    19.34
+   ]
+  },
+  {
+   "id": "final_1",
+   "file": "final_1.mp3",
+   "cues": [
+    1.91,
+    2.9,
+    8.18,
+    9.45
+   ]
+  },
+  {
+   "id": "endA",
+   "file": "endA.mp3",
+   "weights": [
+    22,
+    30,
+    43,
+    35,
+    31
+   ],
+   "cues": [
+    2.59,
+    5.79,
+    10.17,
+    13.79
+   ]
+  },
+  {
+   "id": "endB",
+   "file": "endB.mp3",
+   "weights": [
+    5,
+    47
+   ],
+   "cues": [
+    1.12
+   ]
+  },
+  {
+   "id": "endC",
+   "file": "endC.mp3",
+   "cues": [
+    3.96,
+    6.34,
+    11.06,
+    16.0,
+    19.11
+   ]
+  },
+  {
+   "id": "d21_killer",
+   "file": "d21_killer.mp3"
+  }
+ ]
+}
