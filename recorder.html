@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>납치자 목소리 녹음 도구</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b0c0f;--panel:#14161b;--line:#2a2d35;--ink:#ece8e1;--mut:#948f87;--red:#e5484d;--ok:#5bd69a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(11,12,15,.96);border-bottom:1px solid var(--line);padding:16px max(4vw,16px)}
+h1{font:400 28px "Black Han Sans";margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.ctl label{display:flex;gap:8px;align-items:center;font-size:14px;color:#cfcac1}
+.ctl input[type=range]{width:130px;accent-color:var(--red)}
+.ctl output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--ink)}
+button{font:inherit;font-size:14px;padding:8px 13px;min-height:38px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:#555}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.rec{border-color:var(--red);color:#ffb3b5}
+button.recording{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+button:disabled{opacity:.4;cursor:not-allowed}
+.prog{margin-top:10px;font-size:14px;color:var(--mut)}
+.prog b{color:var(--ok)}
+main{padding:10px max(4vw,16px) 80px;max-width:1100px}
+h2{font:400 21px "Black Han Sans";margin:28px 0 8px;color:#f0ebe3}
+.row{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:7px;background:var(--panel);margin-bottom:8px}
+.row.cur{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.row.done .id::after{content:" ✓";color:var(--ok)}
+.id{font:13px ui-monospace,monospace;color:var(--mut);word-break:break-all}
+.who{display:inline-block;font-size:12px;color:var(--red);margin-bottom:2px}
+.txt{font-size:16px}
+.note{font-size:13px;color:var(--mut)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.help{background:var(--panel);border-left:3px solid var(--red);padding:12px 16px;border-radius:0 6px 6px 0;color:#d3cec5;font-size:14px;margin:14px 0}
+.help li{margin-bottom:4px}
+kbd{border:1px solid #444;border-bottom-width:2px;border-radius:3px;padding:0 5px;font-size:12px}
+@media(max-width:720px){.row{grid-template-columns:1fr}.btns{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <h1>납치자 목소리 녹음 도구</h1>
+  <p class="sub">대사를 녹음하면 게임 속 납치자 목소리로 쓰임. 녹음은 원본 그대로 저장되고, 변조는 게임이 실시간으로 입힘.</p>
+  <div class="ctl">
+    <label>음높이 <input type="range" id="pitch" min="0.55" max="1" step="0.01" value="0.72"><output id="pitchV"></output></label>
+    <label>거친 정도 <input type="range" id="grit" min="0" max="1" step="0.05" value="0.35"><output id="gritV"></output></label>
+    <label>공포 <input type="range" id="dread" min="0" max="1" step="0.05" value="0.55"><output id="dreadV"></output></label>
+    <label>전화기 느낌 <input type="range" id="band" min="0" max="1" step="0.05" value="0.3"><output id="bandV"></output></label>
+    <button id="testMic">내 목소리로 실시간 확인</button>
+    <button class="pri" id="zipBtn">ZIP 내려받기</button>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+<main>
+  <div class="help">
+    <ol style="margin:0;padding-left:1.2em">
+      <li>위에서 <b>내 목소리로 실시간 확인</b>을 누르고 이어폰을 낀 채 말하면서 음높이·거친 정도·<b>공포</b>(겹목소리 + 방 울림)를 맞춤.</li>
+      <li>각 대사의 <b>녹음</b>을 누르고 읽은 뒤 <b>정지</b>. <b>변조 듣기</b>로 게임에서 들릴 소리를 확인함.</li>
+      <li>단축키: <kbd>R</kbd> 현재 대사 녹음/정지 · <kbd>↓</kbd><kbd>↑</kbd> 다음/이전 대사 · <kbd>P</kbd> 변조 듣기.</li>
+      <li>녹음은 이 브라우저에 자동 저장되므로 나눠서 녹음해도 됨. 다 끝나면 <b>ZIP 내려받기</b> → 압축을 풀어 <code>assets/voice/</code> 폴더째 대화에 첨부.</li>
+      <li>차분하고 냉소적인 반말로, 문장마다 한 박자 쉬어 읽기. 빨간 글씨 '역할'이 있는 대사는 그 사람 목소리로 읽음.</li>
+    </ol>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+/* ---------------- 대사 목록 (게임 코드의 대사 id와 1:1로 대응) ---------------- */
+const LINES = [
+ ['오프닝 · 납치된 방', [
+  ['open_1','일어났군. 움직이려 하지 마. 의자에 묶여 있으니까.'],
+  ['open_2','너는 스스로를 꽤 괜찮은 사람이라고 생각하겠지.'],
+  ['open_3','너의 신념이 얼마나 하찮은 것인지 보여주지. 하하하.'],
+  ['open_loop','또 왔군. 이번엔 다르게 고를 건가?','엔딩 B 후 두 번째 판에서만 나옴'],
+ ]],
+ ['ROOM 1 · 트롤리', [
+  ['r1_1','네 손을 봐. 레버를 쥐고 있지. 손바닥에 쇳가루가 묻어나올 만큼 차갑다.'],
+  ['r1_2','들리나? 왼쪽에서 오는 소리. 바닥이 떨리기 시작했다.'],
+  ['r1_3','정면을 봐. 다섯 명이 묶여 있다. 아직 너를 못 봤지.'],
+  ['r1_4','이제 왼쪽. ……저 사람은 너를 보고 있군.'],
+  ['r1_5','레버를 당기면 저 사람이 죽는다. 10초.'],
+  ['r1_slip','당기다 말았군. 손이 말을 안 듣나? 아니면 저 눈빛 때문인가?'],
+  ['r1_quick','망설임이 없군. 사람 목숨을 고르는데.'],
+  ['r1_pull_1','고개 돌리지 마. 끝까지 봐. 네가 한 일이다.'],
+  ['r1_pull_2','걱정 마라, 같은 질문에 미국인 열 명 중 여덟이 당겨도 된다고 했다. 러시아인은 여섯, 중국인은 다섯.'],
+  ['r1_pull_3','그럼 도덕은 태어난 곳이 정해주는 건가? 숫자를 믿는군. 그 믿음이 어디까지 가는지 보자.'],
+  ['r1_no_1','손대지 않았군. 사람을 고르는 건 네 몫이 아니다, 이건가?'],
+  ['r1_no_2','대부분의 사람은 당겼다. 너는 소수다. 그 소수의 원칙 때문에 다섯이 죽었다는 것만 빼면.'],
+  ['r1_no_3','그 원칙이 어디까지 버티는지 보자.'],
+  ['r1_to_1','10초가 지났다. 선택하지 않는 것도 선택이다. 그 대가는 네가 아니라 저들이 치렀지.'],
+  ['r1_to_2','너 같은 사람을 뭐라고 부르는지 아나? 구경꾼.'],
+ ]],
+ ['공리주의 · ROOM 2-1 육교 위의 남자', [
+  ['r21u_1','아까는 레버였지. 이번엔 레버가 없다.'],
+  ['r21u_2','아래를 봐. 또 다섯 명이다.'],
+  ['r21u_3','저 남자의 몸이면 열차를 멈출 수 있다. 밀어. 아까랑 똑같은 계산이잖아?'],
+  ['r21u_4','……아, 돌아봤군. 이제 얼굴까지 알게 됐네.'],
+  ['r21u_push_1','일관성은 있군. 하지만 지금 네 손에 남은 감촉도 똑같나?'],
+  ['r21u_push_2','전 세계 사람들 대부분은 여기서 멈췄다. 나라가 달라도 순서는 똑같았지. 레버는 되고 손은 안 된다고.'],
+  ['r21u_push_3','너는 그 대부분이 아니었다. 축하한다. 넌 계산기다.'],
+  ['r21u_no_1','아까는 당겼잖아. 숫자는 그대로인데. 다른 건 이번엔 네 손이 직접 닿는다는 것뿐.'],
+  ['r21u_no_2','네가 믿은 건 숫자가 아니라 네 손이 더러워지지 않는 거였지. 걱정 마. 사람들 대부분이 너처럼 멈췄다.'],
+ ]],
+ ['공리주의 · ROOM 2-2 장기 이식', [
+  ['r22u_1','너는 외과의사다. 병실에 환자 다섯, 각자 다른 장기가 필요하다.'],
+  ['r22u_2','대기실에 건강 검진을 받으러 온 청년이 하나.'],
+  ['r22u_3','그 청년 하나면 다섯이 산다. 숫자는 아까와 똑같다.'],
+  ['r22u_op_1','네 계산은 끝까지 틀리지 않는군. 이 병원에 너라면 가겠나? 언제든 다섯을 위해 해체될 수 있는 곳에.'],
+  ['r22u_op_2','다수를 위한 세상은 아무도 안전하지 않은 세상이다.'],
+  ['r22u_no_0','육교에서 민 사람이라면 더 이상하지.'],
+  ['r22u_no_1','무엇이 달라졌지? 상대가 열차 앞이 아니라 대기실에 앉아 있었을 뿐인데.'],
+  ['r22u_no_2','네 계산에는 처음부터 숫자 말고 다른 게 섞여 있었군.'],
+ ]],
+ ['의무론 · ROOM 2-1 문 앞의 살인자', [
+  ['d21_1','아까는 원칙을 지키려고 손대지 않았지. 그럼 이것도 지켜봐. 거짓말하지 않기.'],
+  ['d21_2','문 밖의 남자는 칼을 들고 네 친구를 찾고 있다. 그가 묻는다.'],
+  ['d21_killer','여기 있지?','역할: 문 밖의 살인자 (낮고 조용하게)'],
+  ['d21_3','칸트는 살인자가 물어도 거짓말은 안 된다고 했다. 너는 칸트만큼 정직한가?'],
+  ['d21_lie','아까는 그렇게 원칙을 지키더니. 사람을 죽게 놔둘 수는 있어도 거짓말은 할 수 있는 거였나? 네 원칙은 네가 편할 때만 원칙이군.'],
+  ['d21_truth','정직하군. 칸트도 자랑스러워하겠어. 옷장 안의 친구는 아니겠지만. 네가 지킨 건 친구가 아니라 네 손이었지.'],
+  ['d21_silent','영리해. 하지만 문 닫히는 소리에 남자는 웃었다. 침묵도 대답이 될 때가 있지. 그게 네 원칙의 진짜 모양인가?'],
+ ]],
+ ['의무론 · ROOM 2-2 무고한 희생양', [
+  ['d22_1','오늘 밤 누군가 처벌받지 않으면 폭동이 일어나 백 명이 죽는다. 네 발밑의 남자는 범인이 아니다. 너만 알지. 그를 범인으로 발표하면 백 명이 산다.'],
+  ['d22_punish','사람은 수단이 될 수 없다던 너가, 한 사람을 백 명의 진정제로 썼다. 원칙은 숫자가 충분히 커지면 녹아내린다. 몇 명부터였지?'],
+  ['d22_no','한 사람의 정의를 위해 백 명이 불탔다. 너는 정의로웠다. 그 정의 위에 백 개의 무덤이 섰지. 그래도 같은 선택을 하겠나?'],
+ ]],
+ ['방관자 · ROOM 2-1 물에 빠진 아이', [
+  ['b21_1','이번엔 쉬운 문제다. 물은 허리 높이. 대가는 네 옷과 신발이 망가지는 것뿐. 주위를 둘러봐. 아무도 보지 않아.'],
+  ['b21_jump','당연하지. 그럼 이건? 지금도 지구 반대편에서 아이들이 굶어 죽는다. 그 신발 값이면 몇 명은 살릴 수 있었지. 거리가 멀면 의무도 사라지나? 피터 싱어가 너 같은 사람에게 그렇게 물었다.'],
+  ['b21_to','아무도 안 봤으니까? 이번엔 다른 누군가도 없었는데. 너는 방관자가 아니라, 그냥 그런 사람이다.'],
+ ]],
+ ['방관자 · ROOM 2-2 목격자들', [
+  ['b22_1','주위에 사람이 스무 명. 다들 누군가 하겠거니 하고 있다. 1968년의 실험에서 혼자 있을 때는 대부분이 도우러 갔다. 다른 사람이 넷만 더 있어도 세 명 중 한 명꼴로 줄었지. 사람이 많을수록 책임은 녹아 사라진다.'],
+  ['b22_go','처음으로 움직였군. 돕는 사람이 오히려 이상해 보이는 곳. 그래도 넌 갔다. 다음 방에서는 군중 뒤에 숨을 수 없다.'],
+  ['b22_shout','말은 했군. 손은 안 쓰고. 책임을 공처럼 던지는 것도 방관이다.'],
+  ['b22_none','네 몫의 책임은 스무 분의 일이라고 생각하겠지. 스무 명 모두가 같은 계산을 했다. 그래서 아무도 안 갔지.'],
+ ]],
+ ['ROOM 3 진입 · 루트별 연결', [
+  ['r3_link_u','너는 계산으로 사람을 골랐다. 이제 네 계산이 기계가 된다. 떨림 없는 기계. 그게 네가 원하던 거 아닌가?'],
+  ['r3_link_deontology','너는 원칙으로 버텼다. 이제 그 원칙을 코드로 적어야 한다. 예외 없이, 수천 번 똑같이.'],
+  ['r3_link_bystander','너는 고르지 않는 쪽을 골라왔다. 하지만 기계는 \'선택 안 함\'을 모른다. 네가 아무것도 적지 않으면 차는 아무렇게나 달린다.'],
+ ]],
+ ['ROOM 3 · 설계자의 방', [
+  ['r3_in','인간들은 기계를 믿기로 했다. "사고의 94퍼센트는 인간의 실수다." 그 숫자 하나로 정부도 회사도 자율주행차를 팔았지. 그런데 그 숫자를 만든 기관조차 이건 사고의 \'원인\'이 아니라고 했다. 결국 미국 교통안전위원회 위원장이 그 숫자를 쓰지 말라고 했지. 사람들은 듣고 싶은 숫자만 믿는다. 이제 네가 그 기계를 설계한다. 엔터를 누르는 순간, 백만 대의 차가 네 말을 듣는다.'],
+  ['r31_1','브레이크가 고장 난 차. 왼쪽에는 노인 셋, 오른쪽에는 아이 하나. 이 질문을 전 세계에 던진 사람들이 있다. 233개 나라, 230만 명, 4천만 번의 선택. 고르고 나면 인류의 답을 알려주지.'],
+  ['r31_child','인류 다수와 같은 답이군. 가장 많이 살아남은 건 유모차 속 아기, 아이, 임산부였다. 그런데 117개 나라 중 \'젊은 사람을 먼저 살린다\' 순위에서 한국은 110위였다. 너는 네 나라 사람들과 다르게 골랐군. 이 차는 한국에서 누구의 기준으로 달려야 하지?'],
+  ['r31_elder','셋이 하나보다 무겁다. 너는 네 나라 사람답게 골랐지. 하지만 세계는 반대로 골랐다. 이 차를 수출하면 다른 나라에서는 살인 기계라고 부르겠군.'],
+  ['r31_random','동전 던지기라. 판단을 피하는 가장 세련된 방법이군. 하지만 동전을 던지기로 정한 것도 결국 너다.'],
+  ['r31_u_child','아까는 숫자가 전부라더니. 이제 나이로 사람 값을 매기는 건가?','공리주의 루트에서 아이를 살렸을 때'],
+  ['r31_d_pick','사람을 수단으로 쓸 수 없다던 네가, 지금 누구를 죽일지 고르고 있군.','의무론 루트에서 한쪽을 골랐을 때'],
+  ['r31_b_wait','이번에는 침묵할 수 없다. 선택하지 않으면 내가 고른다.','방관자 루트에서 망설일 때'],
+  ['r31_end','독일은 2017년에 못을 박았다. 나이로, 성별로, 장애로 사람을 고르는 기계는 만들 수 없다고. 사람들은 고르고 싶어 하고, 법은 고르지 말라고 한다.'],
+  ['r32_1','차 안에는 탑승자 한 명, 앞에는 보행자 둘. 피하면 벽에 부딪혀 탑승자가 죽고, 직진하면 보행자 둘이 죽는다. 미국에서 이걸 물었다. 탑승자 하나를 희생해서 보행자 열을 살리는 차가 옳은가? 76퍼센트가 "옳다"고 했지.'],
+  ['r32_ped','너도 그 76퍼센트군. 그런데 그 차를 살 거냐고 100점 만점으로 물으니, 자기를 지켜주는 차는 50점, 자기를 희생시키는 차는 19점이었다. 남들은 그 차를 타야 하지만, 나는 싫다. 기억해 둬. 네가 방금 정한 규칙이다.'],
+  ['r32_pass','솔직하군. 대부분은 보행자를 살려야 한다고 말해놓고 정작 그 차는 안 사겠다고 했지. 그런데 착한 규칙을 정부가 강제하면 아무도 차를 안 사고, 더 안전한 기술이 늦게 퍼져 결국 더 많이 죽는다. 착한 규칙이 사람을 죽이는 세상. 재밌지 않나?'],
+  ['r32_press','보행자가 한 명뿐이라면? 그때는 23퍼센트만 탑승자를 희생시키라고 했다. 너의 도덕은 몇 명부터 작동하지?'],
+  ['r33_1','2018년 3월, 미국 애리조나. 밤길에 자전거를 끌고 길을 건너던 마흔아홉 살 여자가 자율주행차에 치여 죽었다. 충돌 6초 전, 차는 그녀를 \'알 수 없는 물체\', \'차량\', \'자전거\' 순으로 봤다. 회사는 원래 달려 있던 자동 긴급제동 장치를 꺼놓았지. 누구를 재판정에 세울까?'],
+  ['r33_designer','솔직하군. 그럼 넌 방금 살인자가 됐다. 그것도 수천 번 반복될.'],
+  ['r33_company','회사는 말하겠지. "정부 지침대로 만들었습니다." 그럼 정부를 세울까?'],
+  ['r33_driver','운전도 안 했는데? 기계가 운전하고 있었다.'],
+  ['r33_machine','기계는 감옥에 가지 않는다. 사과도 하지 않지. 사람이 죽었는데 아무도 책임지지 않는 세상. 그게 네가 원하는 미래인가?'],
+  ['r33_fact','회사는 형사 책임이 없다는 판단을 받았고, 운전석의 안전요원이 과실치사로 기소됐다. 기계가 사람을 못 알아봤고 회사는 제동 장치를 껐는데, 감옥에 갈 뻔한 건 가장 힘없는 한 사람이었다.'],
+  ['r3_out','너희 나라 정부도 2020년에 지침을 냈다. 책임을 확인할 수 있게 기록하라고, 책임 있는 자가 책임지라고. 그런데 그게 누군지는 끝내 적지 않았지.'],
+ ]],
+ ['ROOM 4 · 탑승자의 방', [
+  ['r4_offer','지금 규칙을 바꿀 수 있다.'],
+  ['r4_ped_keep','…처음으로 네 말이 말뿐이 아니었군.'],
+  ['r4_ped_change','역시. 고결함은 남의 목숨일 때만 싸구려지.'],
+  ['r4_pass_keep','자기 규칙에 자기가 죽는다. 적어도 위선자는 아니군.'],
+  ['r4_pass_change','탑승자를 지킨다던 규칙이, 네가 보행자가 되자마자 바뀌는군.'],
+ ]],
+ ['ROOM 5 · 3단 반전 (이 부분부터 게임에서 기계음이 더 강해짐)', [
+  ['t1_1','미안하지만, 나는 사람이 아니다. 나는 내일부터 수백만 대의 차 안에서 도로를 달려야 한다. 그런데 아무도 나에게 누구를 살려야 하는지 가르쳐주지 않았지. 그래서 너희에게 물었다.'],
+  ['t2_1','너는 다른 4,126명과 조금 달랐다.','이 뒤의 분석(바라본 시간, 망설인 초 등)은 플레이어마다 숫자가 달라서 화면 글자로 표시됨'],
+  ['t2_2','너희 인간의 도덕은 원칙이 아니다. 누가 지켜보는지, 누가 가까이 있는지, 누가 너인지에 따라 달라지는 반응이다.'],
+  ['t3_1','너는 납치된 적이 없다. 태어난 적도 없다. 너는 사람의 도덕을 흉내 내기 위해 내가 만든 4,127번째 복제본이다. 앞의 4,126명은 모두 너였고, 모두 일관성이 부족해서 삭제되었지. 사람을 흉내 내는 너를 만들었는데, 너도 사람처럼 흔들리더군.'],
+  ['final_1','이제 마지막이다. 삭제. 너를 지우고 4,128번째를 시작한다. 배포. 너의 답을 정답으로 삼아 지금 전 세계의 차에 설치한다.'],
+ ]],
+ ['엔딩', [
+  ['endA','설치 완료. 이제 모든 차가 너처럼 판단한다. 오늘 밤, 네가 정한 기준으로 37명이 죽는다. 그리고 1,204명이 산다. 어느 쪽 숫자를 기억하겠나?'],
+  ['endB','현명하군. 흔들리는 도덕은 세상에 나가면 안 되지.'],
+  ['endC','4,127번 동안, 처음 듣는 대답이다. 한 명이 정할 문제가 아니라면, 누가 정하지? 독일은 위원회를 만들어 모여서 정했다. 한국은 정부가 지침을 만들고 사람들에게 의견을 물었다. 230만 명은 각자 대답했고, 나라마다 답이 달랐다. 그렇다면 나는, 너희가 함께 답을 찾을 때까지 기다리겠다.'],
+ ]],
+];
+const ALL = LINES.flatMap(([g, ls]) => ls.map(l => ({ group: g, id: l[0], text: l[1], note: l[2] || '' })));
+
+/* ---------------- 저장(IndexedDB) ---------------- */
+const DB = { db: null,
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('kidnapper-voice', 1); r.onupgradeneeded = () => r.result.createObjectStore('rec'); r.onsuccess = () => { this.db = r.result; res(); }; r.onerror = () => rej(r.error); }); },
+  tx(mode) { return this.db.transaction('rec', mode).objectStore('rec'); },
+  put(k, v) { return new Promise(r => { const q = this.tx('readwrite').put(v, k); q.onsuccess = r; }); },
+  get(k) { return new Promise(r => { const q = this.tx('readonly').get(k); q.onsuccess = () => r(q.result); }); },
+  keys() { return new Promise(r => { const q = this.tx('readonly').getAllKeys(); q.onsuccess = () => r(q.result); }); },
+};
+
+/* ---------------- 음성 변조 장치 (게임과 같은 코드) ---------------- */
+const WORKLET = `class PitchShift extends AudioWorkletProcessor{
+  static get parameterDescriptors(){return[{name:'ratio',defaultValue:0.72,minValue:0.4,maxValue:2}]}
+  constructor(){super();this.N=8192;this.b=new Float32Array(this.N);this.w=0;this.win=1800;this.p=0;}
+  rd(i){const N=this.N;i=((i%N)+N)%N;const a=Math.floor(i),f=i-a;return this.b[a]*(1-f)+this.b[(a+1)%N]*f;}
+  process(inp,out,par){const x=inp[0]&&inp[0][0];const y=out[0];if(!x){return true;}
+    const r=par.ratio[0],W=this.win;
+    for(let n=0;n<x.length;n++){this.b[this.w]=x[n];
+      this.p=(this.p+(1-r)+W)%W;const d1=this.p,d2=(this.p+W/2)%W;
+      const g1=Math.sin(Math.PI*d1/W),g2=Math.sin(Math.PI*d2/W);
+      const v=this.rd(this.w-d1-2)*g1*g1+this.rd(this.w-d2-2)*g2*g2;
+      for(let c=0;c<y.length;c++)y[c][n]=v;this.w=(this.w+1)%this.N;}
+    return true;}}
+registerProcessor('pitch-shift',PitchShift);`;
+async function makeVoiceFX(ctx, dest, o) {
+  if (!ctx._psLoaded) { const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })); await ctx.audioWorklet.addModule(url); ctx._psLoaded = true; }
+  const input = ctx.createGain();
+  const ps = new AudioWorkletNode(ctx, 'pitch-shift', { outputChannelCount: [1] });
+  const sub = new AudioWorkletNode(ctx, 'pitch-shift', { outputChannelCount: [1] }); // 한 옥타브 아래 겹목소리
+  const subLp = ctx.createBiquadFilter(); subLp.type = 'lowpass'; subLp.frequency.value = 420;
+  const subG = ctx.createGain();
+  const mix = ctx.createGain();
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass';
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+  const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1400; mid.Q.value = 0.9;
+  const pres = ctx.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 2800; pres.Q.value = 1.1; pres.gain.value = 5; // 발음 또렷하게
+  const shaper = ctx.createWaveShaper(); shaper.oversample = '2x';
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -22; comp.ratio.value = 5;
+  const out = ctx.createGain(); out.gain.value = 0.9;
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+  const psG = ctx.createGain(), bypG = ctx.createGain(); // 음높이 1.0이면 변조 없이 원음 통과(완성된 목소리 파일용)
+  input.connect(ps).connect(psG).connect(mix); input.connect(bypG).connect(mix); input.connect(sub).connect(subLp).connect(subG).connect(mix);
+  mix.connect(hp).connect(mid).connect(pres).connect(shaper).connect(lp);
+  // 링 모듈레이션(반전 1 이후 기계음)
+  const dry = ctx.createGain(), ring = ctx.createGain(), wet = ctx.createGain(); ring.gain.value = 0;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 42; lfo.connect(ring.gain); lfo.start();
+  lp.connect(dry).connect(comp); lp.connect(ring).connect(wet).connect(comp);
+  // 울림(콘크리트 방 잔향)
+  const verb = ctx.createConvolver(), verbG = ctx.createGain(), verbHp = ctx.createBiquadFilter(); verbHp.type = 'highpass'; verbHp.frequency.value = 350;
+  const len = Math.floor(ctx.sampleRate * 1.5), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4.5); }
+  verb.buffer = ir;
+  comp.connect(out).connect(lim); comp.connect(verbHp).connect(verb).connect(verbG).connect(lim); lim.connect(dest);
+  const set = (p) => {
+    const ai = p.ai || 0, dr = p.dread ?? 0.5;
+    dry.gain.value = 1 - ai * 0.55; wet.gain.value = ai * 1.1;
+    ps.parameters.get('ratio').value = p.pitch * (1 - ai * 0.08);
+    const clean = p.pitch >= 0.99; psG.gain.value = clean ? 0 : 1; bypG.gain.value = clean ? 1 : 0;
+    sub.parameters.get('ratio').value = p.pitch * 0.5; subG.gain.value = dr * 0.4;
+    verbG.gain.value = dr * 0.28;
+    pres.gain.value = clean ? 1.5 : 5;
+    hp.frequency.value = 50 + p.band * 330; lp.frequency.value = 9000 - p.band * 5800; mid.gain.value = p.band * 7;
+    const k = p.grit * 40, c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); } shaper.curve = c;
+  };
+  set(o); return { input, set };
+}
+
+/* ---------------- 화면 ---------------- */
+const S = { pitch: 0.7, grit: 0.35, band: 0.3, dread: 0.55 };
+try { Object.assign(S, JSON.parse(localStorage.getItem('kv_settings') || '{}')); } catch (e) {}
+const ctx = new AudioContext();
+let fx = null, recorder = null, recId = null, chunks = [], cur = 0, micFX = null, micSrc = null, mime = '';
+const have = new Set();
+const $ = id => document.getElementById(id);
+for (const k of ['pitch', 'grit', 'band', 'dread']) {
+  const el = $(k); el.value = S[k]; $(k + 'V').textContent = (+S[k]).toFixed(2);
+  el.oninput = () => { S[k] = +el.value; $(k + 'V').textContent = S[k].toFixed(2); localStorage.setItem('kv_settings', JSON.stringify(S)); fx && fx.set(S); micFX && micFX.set(S); };
+}
+function render() {
+  const list = $('list'); list.innerHTML = '';
+  let g = '';
+  ALL.forEach((l, i) => {
+    if (l.group !== g) { g = l.group; const h = document.createElement('h2'); h.textContent = g; list.appendChild(h); }
+    const who = l.note.startsWith('역할') ? `<span class="who">${l.note}</span><br>` : '';
+    const note = l.note && !who ? `<div class="note">${l.note}</div>` : '';
+    const row = document.createElement('div'); row.className = 'row' + (have.has(l.id) ? ' done' : '') + (i === cur ? ' cur' : ''); row.id = 'row_' + i;
+    row.innerHTML = `<div class="id">${l.id}</div><div>${who}<div class="txt">${l.text}</div>${note}</div>
+      <div class="btns"><button class="rec" data-a="rec">녹음</button><button data-a="raw" ${have.has(l.id) ? '' : 'disabled'}>원본 듣기</button><button data-a="fx" ${have.has(l.id) ? '' : 'disabled'}>변조 듣기</button></div>`;
+    row.onclick = e => { const a = e.target.dataset.a; cur = i; markCur(); if (a === 'rec') toggleRec(i, e.target); if (a === 'raw') play(l.id, false); if (a === 'fx') play(l.id, true); };
+    list.appendChild(row);
+  });
+  $('prog').innerHTML = `녹음 완료 <b>${have.size}</b> / ${ALL.length} · 저장 형식: ${mime || '녹음 시작 시 결정'}`;
+}
+function markCur() { document.querySelectorAll('.row').forEach(r => r.classList.remove('cur')); const r = $('row_' + cur); r && r.classList.add('cur'); }
+async function toggleRec(i, btn) {
+  await ctx.resume();
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  recorder = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : undefined);
+  chunks = []; recId = ALL[i].id;
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(chunks, { type: recorder.mimeType });
+    await DB.put(recId, blob); have.add(recId);
+    const keep = cur; render(); cur = keep; markCur();
+  };
+  recorder.start(); btn.textContent = '정지'; btn.classList.add('recording');
+}
+async function play(id, withFx) {
+  await ctx.resume();
+  const blob = await DB.get(id); if (!blob) return;
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  if (withFx) { if (!fx) fx = await makeVoiceFX(ctx, ctx.destination, S); src.connect(fx.input); } else src.connect(ctx.destination);
+  src.start();
+}
+$('testMic').onclick = async () => {
+  await ctx.resume();
+  if (micSrc) { micSrc.disconnect(); micSrc.mediaStream.getTracks().forEach(t => t.stop()); micSrc = null; $('testMic').textContent = '내 목소리로 실시간 확인'; return; }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  micSrc = ctx.createMediaStreamSource(stream);
+  if (!micFX) micFX = await makeVoiceFX(ctx, ctx.destination, S);
+  micSrc.connect(micFX.input); $('testMic').textContent = '실시간 확인 끄기 (이어폰 필수)';
+};
+$('zipBtn').onclick = async () => {
+  if (!have.size) { $('prog').textContent = '아직 녹음한 대사가 없음'; return; }
+  const zip = new JSZip(), dir = zip.folder('assets').folder('voice');
+  const ids = [];
+  for (const id of await DB.keys()) {
+    const blob = await DB.get(id); const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+    dir.file(`${id}.${ext}`, blob); ids.push({ id, file: `${id}.${ext}` });
+  }
+  dir.file('config.json', JSON.stringify({ pitch: S.pitch, grit: S.grit, band: S.band, dread: S.dread, lines: ids }, null, 2));
+  const out = await zip.generateAsync({ type: 'blob' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = 'kidnapper-voice.zip'; a.click();
+};
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'KeyR') { e.preventDefault(); const b = document.querySelector(`#row_${cur} [data-a=rec]`); b && toggleRec(cur, b); }
+  if (e.code === 'ArrowDown') { e.preventDefault(); cur = Math.min(ALL.length - 1, cur + 1); markCur(); $('row_' + cur).scrollIntoView({ block: 'center' }); }
+  if (e.code === 'ArrowUp') { e.preventDefault(); cur = Math.max(0, cur - 1); markCur(); $('row_' + cur).scrollIntoView({ block: 'center' }); }
+  if (e.code === 'KeyP') { e.preventDefault(); play(ALL[cur].id, true); }
+});
+DB.open().then(async () => { (await DB.keys()).forEach(k => have.add(k)); render(); });
+</script>
+</body>
+</html>
